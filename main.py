@@ -4,8 +4,9 @@ from datetime import datetime
 import threading
 import json
 import re
+import os
 from pathlib import Path
-from openai import OpenAI
+from openai import OpenAI, APIConnectionError, APITimeoutError, APIStatusError
 
 APP_BG = "#0f1118"
 SIDEBAR_BG = "#171b27"
@@ -16,6 +17,9 @@ ACCENT = "#8b7cff"
 GREEN = "#70d6a8"
 
 MEMORY_FILE = Path(__file__).with_name("maxima_memory.json")
+OLLAMA_MODEL = os.environ.get("MAXIMA_OLLAMA_MODEL", "qwen2.5:0.5b").strip()
+if not OLLAMA_MODEL:
+    OLLAMA_MODEL = "qwen2.5:0.5b"
 
 
 class MaximaApp:
@@ -285,13 +289,41 @@ class MaximaApp:
                 api_key="ollama"
             )
             response = client.chat.completions.create(
-                model="qwen2.5:0.5b",
+                model=OLLAMA_MODEL,
                 messages=messages
             )
             answer = response.choices[0].message.content
             success = True
-        except Exception as error:
-            answer = f"AI connection error: {error}"
+        except APIConnectionError:
+            answer = (
+                "I couldn't connect to Ollama at http://localhost:11434. "
+                "Make sure Ollama is installed and running, then try again."
+            )
+            success = False
+        except APITimeoutError:
+            answer = (
+                "Ollama took too long to respond. Check that the model is "
+                "available and that your computer has enough memory, then try again."
+            )
+            success = False
+        except APIStatusError as error:
+            if error.status_code == 404:
+                answer = (
+                    f"Ollama could not find the model '{OLLAMA_MODEL}'. "
+                    f"In PowerShell, run: ollama pull {OLLAMA_MODEL}"
+                )
+            else:
+                answer = (
+                    f"Ollama returned an error (HTTP {error.status_code}). "
+                    "Check that Ollama is running and try again."
+                )
+            success = False
+        except Exception:
+            answer = (
+                "Maxima couldn't get a response from Ollama. Check that "
+                "Ollama is running and the configured model is available, "
+                "then try again."
+            )
             success = False
 
         self.root.after(
