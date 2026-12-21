@@ -70,3 +70,22 @@ larger models use more RAM and disk space.
   computers with 8 GB RAM.
 
 Maxima currently uses Ollama only; no cloud AI provider is configured.
+
+## Avatar and persona
+
+Maxima has a warm, romantic-friendly companion personality and a built-in
+illustrated avatar. You can choose a photo or image from **Settings**.
+Supported native Tkinter formats are PNG and GIF. JPG, JPEG, BMP, and WebP
+images are also supported when the optional Pillow package is installed:
+
+```powershell
+py -m pip install pillow
+```
+
+The selected avatar path is saved in `maxima_memory.json`. You can also set
+an avatar for the current session with an environment variable:
+
+```powershell
+$env:MAXIMA_AVATAR_FILE="C:\Users\YourName\Pictures\maxima.png"
+py main.py
+```
