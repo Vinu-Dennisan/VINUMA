@@ -82,3 +82,14 @@ The desktop app includes an illustrated avatar and lets you choose a photo in Se
 ```powershell
 py -m pip install pillow
 ```
+
+
+## Phone + laptop cloud app (early access)
+
+A responsive, installable Vinuma PWA and cloud AI API are available on the `vinuma-cloud-app` branch.
+
+- Read [cloud app setup and deployment](docs/CLOUD_APP.md).
+- Deploy with the included `render.yaml` blueprint.
+- Provider keys remain on the server; configure `AI_API_KEY` and `VINUMA_ACCESS_TOKEN` as deployment secrets.
+- The first milestone supports chat from mobile and desktop browsers. Account sign-in, cross-device conversation sync, voice, notifications, and native apps are future milestones.
+
