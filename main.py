@@ -82,7 +82,8 @@ class VinumaApp:
         self.ai_status = "Ready"
         self.status_label = None
         self.status_dot = None
-        self.memory = self.load_memory()\n        self.plugin_manager = PluginManager()
+        self.memory = self.load_memory()
+        self.plugin_manager = PluginManager()
         self.avatar_image = None
 
         self.speech_thread = threading.Thread(
