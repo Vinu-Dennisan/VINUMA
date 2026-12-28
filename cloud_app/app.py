@@ -1,6 +1,7 @@
 """Vinuma cloud API: private AI chat, explicit memories, reminders and research."""
 from __future__ import annotations
 import hashlib, hmac, os, sqlite3
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
@@ -43,6 +44,15 @@ def connect_db() -> sqlite3.Connection:
     db.execute("CREATE TABLE IF NOT EXISTS reminders (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, title TEXT NOT NULL, due_at TEXT NOT NULL, created_at TEXT NOT NULL)")
     db.commit()
     return db
+@contextmanager
+def db_session():
+    db = connect_db()
+    try:
+        yield db
+        db.commit()
+    finally:
+        db.close()
+
 def require_access(authorization: str | None = Header(default=None)) -> str:
     expected = os.getenv("VINUMA_ACCESS_TOKEN", "")
     if not expected:
@@ -70,7 +80,7 @@ async def chat(payload: ChatRequest, user_id: str = Depends(require_access)):
     api_key = os.getenv("AI_API_KEY", "")
     if not api_key:
         raise HTTPException(status_code=503, detail="AI provider is not configured.")
-    with connect_db() as db:
+    with db_session() as db:
         rows = db.execute("SELECT content FROM memories WHERE user_id=? ORDER BY created_at DESC LIMIT 30", (user_id,)).fetchall()
     memory_text = "\n".join(f"- {row['content']}" for row in reversed(rows))
     mode_instructions = {
@@ -101,13 +111,13 @@ async def chat(payload: ChatRequest, user_id: str = Depends(require_access)):
 
 @app.get("/api/memories")
 async def list_memories(user_id: str = Depends(require_access)):
-    with connect_db() as db:
+    with db_session() as db:
         rows = db.execute("SELECT id, content, created_at FROM memories WHERE user_id=? ORDER BY created_at DESC", (user_id,)).fetchall()
     return {"memories": [dict(row) for row in rows]}
 @app.post("/api/memories")
 async def save_memory(payload: MemoryCreate, user_id: str = Depends(require_access)):
     memory_id = str(uuid4())
-    with connect_db() as db:
+    with db_session() as db:
         count = db.execute("SELECT COUNT(*) FROM memories WHERE user_id=?", (user_id,)).fetchone()[0]
         if count >= 200:
             raise HTTPException(status_code=409, detail="Memory limit reached. Delete an old note first.")
@@ -115,7 +125,7 @@ async def save_memory(payload: MemoryCreate, user_id: str = Depends(require_acce
     return {"id": memory_id, "content": payload.content.strip()}
 @app.delete("/api/memories/{memory_id}")
 async def delete_memory(memory_id: str, user_id: str = Depends(require_access)):
-    with connect_db() as db:
+    with db_session() as db:
         result = db.execute("DELETE FROM memories WHERE id=? AND user_id=?", (memory_id, user_id))
         if result.rowcount == 0:
             raise HTTPException(status_code=404, detail="Memory not found.")
@@ -123,7 +133,7 @@ async def delete_memory(memory_id: str, user_id: str = Depends(require_access)):
 
 @app.get("/api/reminders")
 async def list_reminders(user_id: str = Depends(require_access)):
-    with connect_db() as db:
+    with db_session() as db:
         rows = db.execute("SELECT id, title, due_at FROM reminders WHERE user_id=? ORDER BY due_at", (user_id,)).fetchall()
     return {"reminders": [dict(row) for row in rows]}
 @app.post("/api/reminders")
@@ -134,7 +144,7 @@ async def create_reminder(payload: ReminderCreate, user_id: str = Depends(requir
     if due <= datetime.now(timezone.utc):
         raise HTTPException(status_code=422, detail="Reminder time must be in the future.")
     reminder_id = str(uuid4())
-    with connect_db() as db:
+    with db_session() as db:
         count = db.execute("SELECT COUNT(*) FROM reminders WHERE user_id=?", (user_id,)).fetchone()[0]
         if count >= 300:
             raise HTTPException(status_code=409, detail="Reminder limit reached.")
@@ -142,7 +152,7 @@ async def create_reminder(payload: ReminderCreate, user_id: str = Depends(requir
     return {"id": reminder_id, "title": payload.title.strip(), "due_at": due.isoformat()}
 @app.delete("/api/reminders/{reminder_id}")
 async def delete_reminder(reminder_id: str, user_id: str = Depends(require_access)):
-    with connect_db() as db:
+    with db_session() as db:
         result = db.execute("DELETE FROM reminders WHERE id=? AND user_id=?", (reminder_id, user_id))
         if result.rowcount == 0:
             raise HTTPException(status_code=404, detail="Reminder not found.")
