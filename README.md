@@ -1,91 +1,54 @@
-# Maxima
+# Vinuma — Cloud Personal AI Assistant
 
-Maxima is a Windows desktop chat assistant built with Python and Tkinter. It
-uses a local Ollama server as its primary AI provider. Chat prompts are sent to
-the Ollama service running on your computer.
+Vinuma is a cloud-hosted personal AI assistant designed to work from your phone and laptop through an installable Progressive Web App (PWA). This repository's active app is cloud-only: it does not require Ollama, local model downloads, or a desktop Python installation.
 
-## Windows 11 setup
+## Run locally
 
-1. Install Python 3 for Windows and Ollama. During Python setup, enable the
-   option to add Python to `PATH`.
-2. Open PowerShell in this project folder.
-3. Create and activate a virtual environment:
+Requires Python 3.10 or newer.
 
-   ```powershell
-   py -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   ```
-
-   If PowerShell blocks activation, you can run the app with
-   `.\.venv\Scripts\python.exe` instead of changing the system execution
-   policy.
-4. Install the Python client used by Maxima:
-
-   ```powershell
-   py -m pip install openai
-   ```
-
-5. Download the default model and make sure Ollama is running:
-
-   ```powershell
-   ollama pull qwen2.5:0.5b
-   ```
-
-6. Start Maxima:
-
-   ```powershell
-   py main.py
-   ```
-
-Tkinter is included with the standard Windows Python installer. If Python was
-installed without Tcl/Tk support, rerun the Python installer and add the
-Tcl/Tk and IDLE feature.
-
-## Choosing the Ollama model
-
-Maxima uses `qwen2.5:0.5b` by default. To use another model, first download it
-with Ollama, then set `MAXIMA_OLLAMA_MODEL` in PowerShell before starting
-Maxima. For example:
-
-```powershell
-ollama pull qwen2.5:1.5b
-$env:MAXIMA_OLLAMA_MODEL = "qwen2.5:1.5b"
-py main.py
+```bash
+python -m venv .venv
+# Windows: .venv\\Scripts\\activate
+# macOS/Linux: source .venv/bin/activate
+python -m pip install -r requirements-cloud.txt
 ```
 
-That setting applies to the current PowerShell window. To make it persistent
-for your Windows account, use `setx MAXIMA_OLLAMA_MODEL "qwen2.5:1.5b"`, then
-open a new PowerShell window. Choose a model that fits your available memory;
-larger models use more RAM and disk space.
+Set the following environment variables before starting the server:
 
-## Troubleshooting
+- `AI_API_KEY`: API key for your chosen OpenAI-compatible provider.
+- `AI_BASE_URL`: provider API base URL (defaults to OpenAI).
+- `AI_MODEL`: model name (defaults to `gpt-4o-mini`).
+- `VINUMA_ACCESS_TOKEN`: private access token required by the chat API.
 
-- **Cannot connect to Ollama:** Open or start the Ollama application, then
-  retry. Maxima connects to `http://localhost:11434`.
-- **Model not found:** Pull the configured model with
-  `ollama pull <model-name>`. The configured name must match the Ollama model
-  tag exactly.
-- **Ollama is slow or times out:** Confirm the model is available and close
-  memory-heavy applications. Smaller models are generally a better fit for
-  computers with 8 GB RAM.
+Start the app:
 
-Maxima currently uses Ollama only; no cloud AI provider is configured.
-
-## Avatar and persona
-
-Maxima has a warm, romantic-friendly companion personality and a built-in
-illustrated avatar. You can choose a photo or image from **Settings**.
-Supported native Tkinter formats are PNG and GIF. JPG, JPEG, BMP, and WebP
-images are also supported when the optional Pillow package is installed:
-
-```powershell
-py -m pip install pillow
+```bash
+uvicorn cloud_app.app:app --host 127.0.0.1 --port 8000
 ```
 
-The selected avatar path is saved in `maxima_memory.json`. You can also set
-an avatar for the current session with an environment variable:
+Open `http://127.0.0.1:8000`.
 
-```powershell
-$env:MAXIMA_AVATAR_FILE="C:\Users\YourName\Pictures\maxima.png"
-py main.py
-```
+## Deploy
+
+The included `render.yaml` is a Render Blueprint for the cloud service.
+
+1. Connect this GitHub repository to Render and select the cloud-app branch (or deploy after its pull request is merged).
+2. Add `AI_API_KEY` in Render's Environment settings. Never commit or share this secret.
+3. Render generates `VINUMA_ACCESS_TOKEN` from the Blueprint.
+4. Deploy and open the HTTPS URL provided by Render.
+
+Review the selected Render plan and its current price before creating the service.
+
+## Install on devices
+
+After deployment to HTTPS:
+
+- **Android:** Open Vinuma in Chrome, then choose **Install app** or **Add to Home screen**.
+- **iPhone:** Open Vinuma in Safari, tap **Share**, then **Add to Home Screen**.
+- **Windows/macOS laptop:** Open Vinuma in Chrome or Edge and use the install icon in the address bar or the browser menu.
+
+## Current scope
+
+The first cloud milestone provides responsive chat and an installable PWA shell. User accounts, synchronized chat history across devices, persistent cloud memory, voice, notifications, and native app packages are not yet implemented.
+
+See [Cloud app setup and deployment](docs/CLOUD_APP.md) for additional details.
