@@ -14,5 +14,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Check Python syntax
+        run: python -m compileall -q main.py setup.py maxima_core vinuma_plugins tests
       - name: Run standard-library unit tests
         run: python -m unittest discover -s tests -v
