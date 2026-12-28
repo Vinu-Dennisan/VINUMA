@@ -3,3 +3,8 @@
 __pycache__/
 *.pyc
 maxima_memory.json
+vinuma_memory.json
+vinuma_tasks.json
+vinuma_plugins.json
+vinuma_audit.jsonl
+*.tmp

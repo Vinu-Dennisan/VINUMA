@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#09111f">
+  <meta name="description" content="Vinuma — your personal AI companion, on phone and laptop.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <title>Vinuma</title>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Vinuma home"><span class="brand-mark">V</span><span>vinuma</span></a>
+      <div class="top-actions"><span class="cloud-status"><i></i> Cloud AI</span><button id="install" class="quiet hidden">Install app</button><button id="settings" class="icon-btn" aria-label="Settings">⚙</button></div>
+    </header>
+    <section class="workspace">
+      <aside class="sidebar">
+        <button id="new-chat" class="new-chat">＋ New conversation</button>
+        <div class="side-caption">YOUR SPACE</div>
+        <div class="side-note">Your conversations stay in this browser for now.</div>
+        <div class="side-bottom">VINUMA · EARLY ACCESS</div>
+      </aside>
+      <section class="chat-panel">
+        <div id="welcome" class="welcome">
+          <div class="orb"><span>V</span></div>
+          <p class="eyebrow">YOUR PERSONAL AI</p>
+          <h1>How can I help<br><em>today?</em></h1>
+          <p class="welcome-sub">A thoughtful assistant, wherever you are.</p>
+          <div class="suggestions">
+            <button data-prompt="Help me plan my day">✦ Plan my day</button>
+            <button data-prompt="Explain a difficult topic simply">▤ Explain something</button>
+            <button data-prompt="Help me brainstorm an idea">⌁ Brainstorm ideas</button>
+          </div>
+        </div>
+        <div id="messages" class="messages" aria-live="polite"></div>
+        <div class="composer-wrap">
+          <form id="chat-form" class="composer">
+            <textarea id="prompt" rows="1" maxlength="12000" placeholder="Message Vinuma…" aria-label="Message Vinuma"></textarea>
+            <button id="send" type="submit" aria-label="Send message">↑</button>
+          </form>
+          <p class="disclaimer">Vinuma can make mistakes. Check important information.</p>
+        </div>
+      </section>
+    </section>
+  </main>
+  <dialog id="settings-dialog">
+    <form method="dialog" class="dialog-head"><div><span class="eyebrow">PREFERENCES</span><h2>Connect to Vinuma</h2></div><button class="icon-btn" aria-label="Close">×</button></form>
+    <label for="access-token">Private access token</label>
+    <input id="access-token" type="password" autocomplete="off" placeholder="Paste your access token">
+    <p class="hint">The token is kept only for this browser session and is never sent anywhere except your Vinuma server.</p>
+    <button id="save-token" class="primary">Save for this session</button>
+  </dialog>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>
