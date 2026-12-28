@@ -14,6 +14,7 @@ import random
 from collections import deque
 from pathlib import Path
 from openai import OpenAI, APIConnectionError, APITimeoutError, APIStatusError
+from maxima_core.plugins import PluginManager, PluginError
 
 APP_BG = "#070D18"
 SIDEBAR_BG = "#0A1221"
@@ -81,7 +82,7 @@ class VinumaApp:
         self.ai_status = "Ready"
         self.status_label = None
         self.status_dot = None
-        self.memory = self.load_memory()
+        self.memory = self.load_memory()\n        self.plugin_manager = PluginManager()
         self.avatar_image = None
 
         self.speech_thread = threading.Thread(
@@ -189,14 +190,14 @@ class VinumaApp:
         brand = tk.Frame(self.sidebar, bg=SIDEBAR_BG)
         brand.pack(fill="x", padx=17, pady=(19, 24))
         mark = tk.Label(
-            brand, text="M", bg=ACCENT, fg="white",
+            brand, text="V", bg=ACCENT, fg="white",
             font=("Segoe UI", 16, "bold"), width=2, height=1
         )
         mark.pack(side="left", padx=(0, 12))
         brand_text = tk.Frame(brand, bg=SIDEBAR_BG)
         brand_text.pack(side="left")
         tk.Label(
-            brand_text, text="MAXIMA", bg=SIDEBAR_BG, fg=TEXT,
+            brand_text, text="VINUMA", bg=SIDEBAR_BG, fg=TEXT,
             font=("Segoe UI", 17, "bold")
         ).pack(anchor="w")
         tk.Label(
@@ -247,7 +248,7 @@ class VinumaApp:
         heading = tk.Frame(header, bg=APP_BG)
         heading.pack(side="left", anchor="w")
         tk.Label(
-            heading, text="MAXIMA  /  PERSONAL AI ASSISTANT",
+            heading, text="VINUMA  /  PERSONAL AI ASSISTANT",
             bg=APP_BG, fg=CYAN, font=("Segoe UI", 8, "bold")
         ).pack(anchor="w", pady=(0, 3))
         tk.Label(
@@ -1722,7 +1723,7 @@ class VinumaApp:
         dialog = tk.Toplevel(self.root)
         dialog.title("Vinuma Settings")
         dialog.configure(bg=APP_BG)
-        dialog.geometry("420x270")
+        dialog.geometry("440x350")
         dialog.resizable(False, False)
         dialog.transient(self.root)
         dialog.grab_set()
