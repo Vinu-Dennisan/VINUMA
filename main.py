@@ -1745,6 +1745,14 @@ class VinumaApp:
             cursor="hand2"
         ).pack(anchor="w", padx=20, pady=(10, 18))
 
+        tk.Button(
+            dialog, text="Manage Plugins", command=self.show_plugins,
+            bg=PANEL_RAISED, fg=CYAN, activebackground=PANEL_BG,
+            activeforeground=TEXT, relief="flat", bd=0,
+            padx=14, pady=8, font=("Segoe UI", 9, "bold"),
+            cursor="hand2"
+        ).pack(anchor="w", padx=20, pady=(0, 14))
+
         tk.Label(
             dialog,
             text="Persona\nWarm, charming, and romantically friendly; never explicit.",
@@ -1755,6 +1763,53 @@ class VinumaApp:
             text=f"Voice: Microsoft Zira\nModel: {OLLAMA_MODEL}",
             bg=APP_BG, fg=MUTED, justify="left", font=("Segoe UI", 9)
         ).pack(anchor="w", padx=20, pady=(18, 0))
+
+
+    def show_plugins(self):
+        dialog = tk.Toplevel(self.root)
+        dialog.title("Vinuma Plugins")
+        dialog.configure(bg=APP_BG)
+        dialog.geometry("520x440")
+        dialog.transient(self.root)
+        dialog.grab_set()
+
+        tk.Label(
+            dialog, text="PLUGIN MANAGER", bg=APP_BG, fg=CYAN,
+            font=("Segoe UI", 13, "bold")
+        ).pack(anchor="w", padx=20, pady=(18, 4))
+        tk.Label(
+            dialog, text="Switch capabilities on or off. Write, external, and system actions still require approval.",
+            bg=APP_BG, fg=MUTED, wraplength=470, justify="left",
+            font=("Segoe UI", 9)
+        ).pack(anchor="w", padx=20, pady=(0, 12))
+
+        for plugin in self.plugin_manager.list_plugins():
+            row = tk.Frame(dialog, bg=PANEL_BG, highlightbackground=BORDER, highlightthickness=1)
+            row.pack(fill="x", padx=18, pady=5)
+            variable = tk.BooleanVar(value=plugin["enabled"])
+            def toggle(plugin_id=plugin["id"], var=variable):
+                try:
+                    self.plugin_manager.set_enabled(plugin_id, var.get())
+                except PluginError as error:
+                    messagebox.showerror("Plugin setting", str(error), parent=dialog)
+            tk.Checkbutton(
+                row, text=plugin["name"], variable=variable, command=toggle,
+                bg=PANEL_BG, fg=TEXT, selectcolor=SIDEBAR_BG,
+                activebackground=PANEL_BG, activeforeground=TEXT,
+                font=("Segoe UI", 10, "bold")
+            ).pack(anchor="w", padx=10, pady=(7, 0))
+            tk.Label(
+                row, text=plugin["description"] + "  •  " + plugin["permission"].upper(),
+                bg=PANEL_BG, fg=MUTED, wraplength=450, justify="left",
+                font=("Segoe UI", 8)
+            ).pack(anchor="w", padx=30, pady=(0, 7))
+
+        tk.Button(
+            dialog, text="CLOSE", command=dialog.destroy,
+            bg=ACCENT, fg="white", relief="flat", bd=0,
+            padx=18, pady=8, font=("Segoe UI", 9, "bold")
+        ).pack(anchor="e", padx=20, pady=14)
+
 
 
 if __name__ == "__main__":
