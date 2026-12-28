@@ -1,7 +1,11 @@
-﻿.env
+.env
 .venv/
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
 maxima_memory.json
 vinuma_memory.json
 vinuma_tasks.json
