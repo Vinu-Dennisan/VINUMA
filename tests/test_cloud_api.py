@@ -35,8 +35,9 @@ class CloudApiTests(unittest.TestCase):
 
     def test_chat_rejects_empty_message(self):
         payload = {"messages": [{"role": "user", "content": ""}]}
-        response = self.client.post("/api/chat", json=payload,
-                                    headers={"Authorization": "Bearer test-token"})
+        with patch.dict(os.environ, {"VINUMA_ACCESS_TOKEN": "test-token"}, clear=True):
+            response = self.client.post("/api/chat", json=payload,
+                                        headers={"Authorization": "Bearer test-token"})
         self.assertEqual(response.status_code, 422)
 
 
