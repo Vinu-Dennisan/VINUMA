@@ -2,7 +2,7 @@ name: Vinuma cloud tests
 
 on:
   push:
-    branches: [main, maxima-v2-foundation, vinuma-cloud-app]
+    branches: [main, maxima-v2-foundation, vinuma-cloud-app, vinuma-all-in-one-cloud]
   pull_request:
     branches: [main, maxima-v2-foundation]
 
