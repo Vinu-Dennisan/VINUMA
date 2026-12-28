@@ -38,6 +38,14 @@ def require_access(authorization: str | None = Header(default=None)) -> None:
 async def home():
     return FileResponse(ROOT / "static" / "index.html")
 
+@app.get("/manifest.webmanifest")
+async def manifest():
+    return FileResponse(ROOT / "static" / "manifest.webmanifest", media_type="application/manifest+json")
+
+@app.get("/sw.js")
+async def service_worker():
+    return FileResponse(ROOT / "static" / "sw.js", media_type="application/javascript")
+
 @app.get("/api/health")
 async def health():
     return {"status": "ok", "service": "vinuma-cloud"}
