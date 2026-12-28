@@ -6,6 +6,7 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 build/
+dist/
 maxima_memory.json
 vinuma_memory.json
 vinuma_tasks.json
