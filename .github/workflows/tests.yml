@@ -2,7 +2,7 @@ name: Vinuma tests
 
 on:
   push:
-    branches: [main, maxima-v2-foundation]
+    branches: [main, maxima-v2-foundation, vinuma-cloud-app]
   pull_request:
     branches: [main]
 
@@ -15,6 +15,10 @@ jobs:
         with:
           python-version: "3.11"
       - name: Check Python syntax
-        run: python -m compileall -q main.py setup.py maxima_core vinuma_plugins tests
-      - name: Run standard-library unit tests
+        run: python -m compileall -q main.py setup.py maxima_core vinuma_plugins cloud_app
+      - name: Run core unit tests
         run: python -m unittest discover -s tests -v
+      - name: Install cloud API dependencies
+        run: python -m pip install -r requirements-cloud.txt
+      - name: Check cloud API imports
+        run: python -c "from cloud_app.app import app; print(app.title)"
