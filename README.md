@@ -1,95 +1,54 @@
-# Vinuma — Personal AI Assistant
+# Vinuma — Cloud Personal AI Assistant
 
-Vinuma is a Windows desktop personal AI assistant built with Python and Tkinter. The current desktop app uses a local Ollama server, so conversations stay on your computer unless you deliberately add an external provider or integration.
+Vinuma is a cloud-hosted personal AI assistant designed to work from your phone and laptop through an installable Progressive Web App (PWA). This repository's active app is cloud-only: it does not require Ollama, local model downloads, or a desktop Python installation.
 
-## Windows 11 setup
+## Run locally
 
-1. Install Python 3 for Windows and [Ollama](https://ollama.com/). During Python setup, enable **Add Python to PATH**.
-2. Open PowerShell in this project folder.
-3. Create and activate a virtual environment:
+Requires Python 3.10 or newer.
 
-   ```powershell
-   py -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   ```
-
-   If PowerShell blocks activation, run commands with `.\.venv\Scripts\python.exe`.
-4. Install the current desktop app dependency:
-
-   ```powershell
-   py -m pip install openai
-   ```
-
-5. Download the default local model and make sure Ollama is running:
-
-   ```powershell
-   ollama pull qwen2.5:0.5b
-   ```
-
-6. Launch Vinuma:
-
-   ```powershell
-   py main.py
-   ```
-
-Tkinter is included with the standard Windows Python installer. If it is missing, rerun the installer and add Tcl/Tk and IDLE.
-
-## Configuration
-
-Vinuma uses `qwen2.5:0.5b` by default. To use another Ollama model:
-
-```powershell
-ollama pull qwen2.5:1.5b
-$env:VINUMA_OLLAMA_MODEL = "qwen2.5:1.5b"
-py main.py
+```bash
+python -m venv .venv
+# Windows: .venv\\Scripts\\activate
+# macOS/Linux: source .venv/bin/activate
+python -m pip install -r requirements-cloud.txt
 ```
 
-Core v2 settings also support `VINUMA_OLLAMA_URL`, `VINUMA_REQUEST_TIMEOUT`, and `VINUMA_MEMORY_PATH`. The legacy desktop memory file name `maxima_memory.json` is retained so existing saved preferences are not lost.
+Set the following environment variables before starting the server:
 
-## Vinuma v2 foundation
+- `AI_API_KEY`: API key for your chosen OpenAI-compatible provider.
+- `AI_BASE_URL`: provider API base URL (defaults to OpenAI).
+- `AI_MODEL`: model name (defaults to `gpt-4o-mini`).
+- `VINUMA_ACCESS_TOKEN`: private access token required by the chat API.
 
-The modular core is being built alongside the existing desktop UI:
+Start the app:
 
-- `maxima_core/`: configuration, local memory, Ollama provider, tasks, plugin manager, and audit log.
-- `vinuma_plugins/`: built-in read-only clock and local task plugins.
-- `tests/`: standard-library unit tests.
-
-### Plugins and permissions
-
-Plugins are discovered from `vinuma_plugins/` and can be switched on or off in the plugin manager. New plugins are disabled by default unless explicitly marked otherwise. Plugins that write local data or perform external/system actions require an explicit approval flag at execution time. Every plugin execution decision is recorded in `vinuma_audit.jsonl`.
-
-### Tasks and reminders
-
-The local task store supports adding, listing, and completing tasks. Optional due dates use ISO 8601 timestamps. This first milestone stores reminders; background notifications and calendar integrations are future work.
-
-Run the tests from the project folder:
-
-```powershell
-py -m unittest discover -s tests -v
+```bash
+uvicorn cloud_app.app:app --host 127.0.0.1 --port 8000
 ```
 
-## Privacy and safety
+Open `http://127.0.0.1:8000`.
 
-- Local-first by default; no cloud provider is enabled implicitly.
-- Memory and tasks are stored locally.
-- Do not commit API keys, credentials, personal memory, task data, or audit logs.
-- Desktop automation, messaging, and external integrations will be added behind visible permissions and user confirmation.
+## Deploy
 
-## Avatar
+The included `render.yaml` is a Render Blueprint for the cloud service.
 
-The desktop app includes an illustrated avatar and lets you choose a photo in Settings. PNG and GIF work with Tkinter. JPG, JPEG, BMP, and WebP require optional Pillow:
+1. Connect this GitHub repository to Render and select the cloud-app branch (or deploy after its pull request is merged).
+2. Add `AI_API_KEY` in Render's Environment settings. Never commit or share this secret.
+3. Render generates `VINUMA_ACCESS_TOKEN` from the Blueprint.
+4. Deploy and open the HTTPS URL provided by Render.
 
-```powershell
-py -m pip install pillow
-```
+Review the selected Render plan and its current price before creating the service.
 
+## Install on devices
 
-## Phone + laptop cloud app (early access)
+After deployment to HTTPS:
 
-A responsive, installable Vinuma PWA and cloud AI API are available on the `vinuma-cloud-app` branch.
+- **Android:** Open Vinuma in Chrome, then choose **Install app** or **Add to Home screen**.
+- **iPhone:** Open Vinuma in Safari, tap **Share**, then **Add to Home Screen**.
+- **Windows/macOS laptop:** Open Vinuma in Chrome or Edge and use the install icon in the address bar or the browser menu.
 
-- Read [cloud app setup and deployment](docs/CLOUD_APP.md).
-- Deploy with the included `render.yaml` blueprint.
-- Provider keys remain on the server; configure `AI_API_KEY` and `VINUMA_ACCESS_TOKEN` as deployment secrets.
-- The first milestone supports chat from mobile and desktop browsers. Account sign-in, cross-device conversation sync, voice, notifications, and native apps are future milestones.
+## Current scope
 
+The first cloud milestone provides responsive chat and an installable PWA shell. User accounts, synchronized chat history across devices, persistent cloud memory, voice, notifications, and native app packages are not yet implemented.
+
+See [Cloud app setup and deployment](docs/CLOUD_APP.md) for additional details.
