@@ -188,4 +188,3 @@ jobs:
           path: release/*
           if-no-files-found: error
           retention-days: 30
-# Trigger fresh Android signing verification
