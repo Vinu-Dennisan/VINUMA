@@ -1,0 +1,41 @@
+name: Prepare Vinuma Android signing key
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  create-signing-key:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate permanent signing keystore
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p signing-setup
+          PASSWORD="$(openssl rand -hex 32)"
+          echo "::add-mask::$PASSWORD"
+          keytool -genkeypair -noprompt -v \
+            -keystore signing-setup/vinuma-release.jks \
+            -storetype JKS \
+            -storepass "$PASSWORD" \
+            -keypass "$PASSWORD" \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -alias vinuma \
+            -dname "CN=Vinuma Android Release, OU=Vinuma, O=Vinuma"
+          {
+            echo "ANDROID_KEY_ALIAS=vinuma"
+            echo "ANDROID_KEY_PASSWORD=$PASSWORD"
+            echo "Keep this password private. Add it to GitHub Actions secrets as ANDROID_KEY_PASSWORD."
+          } > signing-setup/credentials.txt
+          chmod 600 signing-setup/vinuma-release.jks signing-setup/credentials.txt
+
+      - name: Upload one-time signing setup bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: vinuma-android-signing-setup
+          path: signing-setup/
+          if-no-files-found: error
+          retention-days: 1
