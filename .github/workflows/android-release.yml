@@ -3,7 +3,7 @@ name: Vinuma Android signed release
 on:
   workflow_dispatch:
   push:
-    branches: [feature/android-in-app-updates]
+    branches: [vinuma-desktop-cross-platform, feature/android-in-app-updates]
     paths:
       - "src-tauri/**"
       - "cloud_app/**"
@@ -95,8 +95,12 @@ jobs:
         run: |
           set -euo pipefail
           KEYSTORE_PATH="$RUNNER_TEMP/vinuma-release.jks"
-          printf '%s' "$ANDROID_KEY_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          # GitHub secrets may contain pasted line breaks or spaces. Strip
+          # whitespace before strict Base64 decoding; reject other bad input.
+          printf '%s' "$ANDROID_KEY_BASE64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE_PATH"
           test -s "$KEYSTORE_PATH"
+          keytool -list -keystore "$KEYSTORE_PATH" -storetype JKS \
+            -storepass "$ANDROID_KEY_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
           export VINUMA_ANDROID_KEYSTORE="$KEYSTORE_PATH"
           export VINUMA_ANDROID_STORE_PASSWORD="$ANDROID_KEY_PASSWORD"
           export VINUMA_ANDROID_KEY_ALIAS="$ANDROID_KEY_ALIAS"
@@ -155,17 +159,25 @@ jobs:
           mkdir -p release
           cp "$APK" release/Vinuma-Android-arm64.apk
           sha256sum release/Vinuma-Android-arm64.apk > release/SHA256SUMS.txt
-          cat > release/update.json <<'JSON'
-          {
-            "product": "Vinuma",
-            "platform": "android",
-            "version": "0.1.0",
-            "versionCode": 100,
-            "minimumVersionCode": 100,
-            "channel": "stable",
-            "releaseNotes": "Initial signed Android release."
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          config = json.loads(Path("src-tauri/tauri.conf.json").read_text())
+          android = config.get("bundle", {}).get("android", {})
+          version_code = android.get("versionCode")
+          if not isinstance(version_code, int) or version_code < 1:
+              raise SystemExit("tauri.conf.json must define a positive Android versionCode")
+          metadata = {
+              "product": config.get("productName", "Vinuma"),
+              "platform": "android",
+              "version": config["version"],
+              "versionCode": version_code,
+              "minimumVersionCode": version_code,
+              "channel": "stable",
+              "releaseNotes": "Vinuma Android release."
           }
-          JSON
+          Path("release/update.json").write_text(json.dumps(metadata, indent=2) + "\\n")
+          PY
 
       - name: Upload signed Android APK and release metadata
         uses: actions/upload-artifact@v7
