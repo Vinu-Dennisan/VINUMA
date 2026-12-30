@@ -41,7 +41,7 @@ Tkinter is included with the standard Windows Python installer. If Python was in
 
 The current desktop chat integration connects to Ollama at `http://localhost:11434/v1`. It does not require a paid OpenAI API key, but it does require a compatible local model service to answer AI chat requests.
 
-The app stores local memory in `vinuma_memory.json`. If an older `maxima_memory.json` file exists, VINUMA can still read it so saved facts are preserved; new saves go to the VINUMA-named file.
+The app stores local memory in `vinuma_memory.json`.
 
 ## Android and backend
 
