@@ -4,7 +4,7 @@ VINUMA is a personal AI assistant with a Windows desktop client and an Android s
 
 ## Windows setup
 
-1. Install Python 3 for Windows.
+1. Install Python 3 for Windows and install Ollama if you want to use the current desktop AI chat integration.
 2. Open PowerShell in this project folder.
 3. Create and activate a virtual environment:
 
@@ -19,7 +19,11 @@ VINUMA is a personal AI assistant with a Windows desktop client and an Android s
    py -m pip install openai
    ```
 
-5. Configure an OpenAI-compatible local model endpoint if you want AI chat. The desktop client reads `VINUMA_MODEL` and `VINUMA_BASE_URL`; no provider is bundled or started automatically. The default endpoint is the local Ollama-compatible endpoint at `http://127.0.0.1:11434/v1`, so configure a compatible service before using model chat. You do not need an OpenAI API key when using a local compatible endpoint.
+5. Start Ollama and download a model, for example:
+
+   ```powershell
+   ollama pull qwen2.5:0.5b
+   ```
 
 6. Start VINUMA:
 
@@ -29,28 +33,19 @@ VINUMA is a personal AI assistant with a Windows desktop client and an Android s
 
 Tkinter is included with the standard Windows Python installer. If Python was installed without Tcl/Tk support, rerun the installer and add the Tcl/Tk and IDLE feature.
 
-## Configuration
+## Desktop configuration
 
-- `VINUMA_MODEL`: model identifier sent to the configured endpoint.
-- `VINUMA_BASE_URL`: OpenAI-compatible API base URL.
-- `VINUMA_API_KEY`: optional provider key if the chosen endpoint requires one.
+- `VINUMA_OLLAMA_MODEL`: model tag (default: `qwen2.5:0.5b`).
 - `VINUMA_AVATAR_FILE`: optional avatar image path.
 - `VINUMA_SPEECH_RATE`: Windows speech rate from -10 to 10.
 
-The app's local memory is stored in `vinuma_memory.json`. If an older `maxima_memory.json` file exists, VINUMA can still read it; new saves go to the VINUMA-named file, preserving existing saved facts.
+The current desktop chat integration connects to Ollama at `http://localhost:11434/v1`. It does not require a paid OpenAI API key, but it does require a compatible local model service to answer AI chat requests.
 
-## Android
+The app stores local memory in `vinuma_memory.json`. If an older `maxima_memory.json` file exists, VINUMA can still read it so saved facts are preserved; new saves go to the VINUMA-named file.
 
-The Android starter project is in `vinuma/android`. See its README for Android Studio setup. The mobile UI is branded VINUMA; backend integration and real voice input/output are future milestones.
+## Android and backend
 
-## Backend
+- `vinuma/android/`: native Android starter using Kotlin and Jetpack Compose. See its README for setup.
+- `vinuma/backend/`: authenticated FastAPI chat API. See `vinuma/README.md` for backend setup.
 
-The FastAPI backend is in `vinuma/backend`. Its current chat route still expects an Ollama-compatible service; see `vinuma/README.md` for its setup. The desktop app and backend are separate clients/components.
-
-## Avatar and persona
-
-You can choose an avatar from **Settings**. Native Tkinter supports PNG and GIF. JPG, JPEG, BMP, and WebP are supported when Pillow is installed:
-
-```powershell
-py -m pip install pillow
-```
+The desktop app and backend are separate components. The Android UI is a starter and is not yet connected to the backend.
