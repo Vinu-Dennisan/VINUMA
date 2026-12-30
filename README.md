@@ -13,9 +13,10 @@ Vinuma Desktop uses a lightweight Tauri shell around the existing web interface.
 3. Download the matching artifact: Windows installers (`.msi` / `.exe`), macOS disk image (`.dmg`), or Linux packages (`.deb` / `.AppImage`).
 4. Install and open Vinuma. In **Settings**, enter the HTTPS URL of your Vinuma cloud server and its private access token.
 
-For local development, install Node.js 22, Rust stable, and the platform's Tauri prerequisites, then run:
+For local development, install Python 3.11, Node.js 22, Rust stable, and the platform's Tauri prerequisites, then run:
 
 ```bash
+python scripts/generate-icons.py
 npm install
 npm run tauri -- dev
 ```
