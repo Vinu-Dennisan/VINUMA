@@ -11,23 +11,23 @@ ACCENT = "#8b7cff"
 GREEN = "#70d6a8"
 
 
-class MaximaApp:
+class VinumaApp:
     def __init__(self, root):
         self.root = root
-        self.root.title("Maxima - Personal AI Assistant")
+        self.root.title("VINUMA - Personal AI Assistant")
         self.root.geometry("1000x650")
         self.root.minsize(760, 500)
         self.root.configure(bg=APP_BG)
 
         self.build_layout()
-        self.add_message("Maxima", "Hello! I'm Maxima. My desktop interface is ready. My online AI connection is not set up yet.")
+        self.add_message("VINUMA", "Hello! I'm VINUMA. My desktop interface is ready. My online AI connection is not set up yet.")
 
     def build_layout(self):
         self.sidebar = tk.Frame(self.root, bg=SIDEBAR_BG, width=230)
         self.sidebar.pack(side="left", fill="y")
         self.sidebar.pack_propagate(False)
 
-        tk.Label(self.sidebar, text="MAXIMA", bg=SIDEBAR_BG, fg=TEXT,
+        tk.Label(self.sidebar, text="VINUMA", bg=SIDEBAR_BG, fg=TEXT,
                  font=("Segoe UI", 23, "bold")).pack(anchor="w", padx=24, pady=(28, 2))
         tk.Label(self.sidebar, text="PERSONAL AI ASSISTANT", bg=SIDEBAR_BG,
                  fg=MUTED, font=("Segoe UI", 8, "bold")).pack(anchor="w", padx=26, pady=(0, 35))
@@ -48,7 +48,7 @@ class MaximaApp:
 
         header = tk.Frame(main, bg=APP_BG)
         header.pack(fill="x", padx=28, pady=(24, 16))
-        tk.Label(header, text="Chat with Maxima", bg=APP_BG, fg=TEXT,
+        tk.Label(header, text="Chat with VINUMA", bg=APP_BG, fg=TEXT,
                  font=("Segoe UI", 19, "bold")).pack(side="left")
         tk.Label(header, text="● READY", bg=APP_BG, fg=GREEN,
                  font=("Segoe UI", 9, "bold")).pack(side="right", pady=8)
@@ -65,7 +65,7 @@ class MaximaApp:
         self.entry = tk.Entry(composer, bg=PANEL_BG, fg=TEXT, insertbackground=TEXT,
                               relief="flat", font=("Segoe UI", 11))
         self.entry.pack(side="left", fill="x", expand=True, ipady=14, padx=(0, 10))
-        self.entry.insert(0, "Type a message to Maxima...")
+        self.entry.insert(0, "Type a message to VINUMA...")
         self.entry.bind("<FocusIn>", self.clear_placeholder)
         self.entry.bind("<Return>", lambda event: self.send_message())
         tk.Button(composer, text="Send", command=self.send_message, bg=ACCENT,
@@ -89,22 +89,22 @@ class MaximaApp:
         self.chat.see("end")
 
     def clear_placeholder(self, _event):
-        if self.entry.get() == "Type a message to Maxima...":
+        if self.entry.get() == "Type a message to VINUMA...":
             self.entry.delete(0, "end")
 
     def send_message(self):
         message = self.entry.get().strip()
-        if not message or message == "Type a message to Maxima...":
+        if not message or message == "Type a message to VINUMA...":
             return
         self.entry.delete(0, "end")
         self.add_message("You", message)
-        self.add_message("Maxima", "I'm currently running in interface-only mode. My online AI brain will be connected in a later development step.")
+        self.add_message("VINUMA", "I'm currently running in interface-only mode. My online AI brain will be connected in a later development step.")
 
     def new_conversation(self):
         self.chat.configure(state="normal")
         self.chat.delete("1.0", "end")
         self.chat.configure(state="disabled")
-        self.add_message("Maxima", "New conversation started. How can I help?")
+        self.add_message("VINUMA", "New conversation started. How can I help?")
 
     def show_history(self):
         messagebox.showinfo("Conversation history", "Conversation history will be added in a future update.")
@@ -115,5 +115,5 @@ class MaximaApp:
 
 if __name__ == "__main__":
     window = tk.Tk()
-    app = MaximaApp(window)
+    app = VinumaApp(window)
     window.mainloop()
