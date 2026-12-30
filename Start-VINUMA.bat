@@ -1,4 +1,4 @@
 @echo off
-cd /d D:\VINUMA
+cd /d "%~dp0"
 start "" pyw main.py
 exit
