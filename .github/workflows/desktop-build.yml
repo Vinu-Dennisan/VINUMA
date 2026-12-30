@@ -36,6 +36,18 @@ jobs:
         run: python scripts/generate-icons.py
       - name: Check frontend JavaScript syntax
         run: node --check cloud_app/static/app.js
+      - name: Prepare Tauri frontend assets
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force cloud_app/static/assets | Out-Null
+          Copy-Item cloud_app/static/styles.css cloud_app/static/assets/styles.css -Force
+          Copy-Item cloud_app/static/app.js cloud_app/static/assets/app.js -Force
+          Copy-Item cloud_app/static/icon.svg cloud_app/static/assets/icon.svg -Force
+          if (-not (Test-Path cloud_app/static/assets/styles.css) -or
+              -not (Test-Path cloud_app/static/assets/app.js) -or
+              -not (Test-Path cloud_app/static/assets/icon.svg)) {
+            throw "One or more desktop frontend assets are missing."
+          }
       - name: Build Windows installers
         run: npm run tauri -- build
       - name: Upload Windows installers
