@@ -20,11 +20,13 @@ Before distributing an update-capable build:
 
 ## Signed release workflow (prepared)
 
-A dedicated GitHub Actions workflow now exists at `.github/workflows/android-release.yml`. It builds an arm64 release APK, verifies its signature, and uploads it as a private-workflow artifact. It deliberately fails before building until these repository Actions secrets exist:
+A dedicated GitHub Actions workflow now exists at `.github/workflows/android-release.yml`. It builds an arm64 release APK, verifies its signature, and uploads it as a private-workflow artifact. It requires these repository Actions secrets:
 
 - `ANDROID_KEY_BASE64`: the permanent JKS keystore encoded as one base64 string.
 - `ANDROID_KEY_ALIAS`: the alias chosen when creating the keystore.
 - `ANDROID_KEY_PASSWORD`: the keystore/key password (the workflow uses the same password for both, matching the documented Tauri setup).
+
+The workflow strips whitespace from the Base64 secret before decoding it and verifies the decoded JKS with `keytool`. If decoding still fails, the secret content itself must be recreated from the original JKS; do not paste the secret into chat. The release workflow now runs on pushes to both the feature branch and `vinuma-desktop-cross-platform`, and derives version/versionCode metadata from `src-tauri/tauri.conf.json`.
 
 If the user does not have Java locally, run the manual **Prepare Vinuma Android signing key** workflow at `.github/workflows/android-signing-setup.yml`. It generates a keystore on the GitHub-hosted runner and uploads a one-day private workflow artifact named `vinuma-android-signing-setup` containing the JKS file and its generated password. Download it promptly from the workflow run's Artifacts section. Treat the ZIP and its credentials file as highly sensitive: anyone with repository Actions artifact access may be able to retrieve them during the retention window. Store the JKS securely and save the password in a password manager, then delete the artifact/run if practical after setup.
 
@@ -37,7 +39,7 @@ Then add repository Actions secrets under **Settings â†’ Secrets and variables â
 - `ANDROID_KEY_ALIAS`: `vinuma`.
 - `ANDROID_KEY_PASSWORD`: the password in the downloaded credentials file.
 
-Never paste the password or base64 keystore into chat, commit them, or print them in workflow logs. Keep a secure backup of the JKS and password. The signed release workflow has not been run successfully yet; it still requires these three secrets.
+Never paste the password or base64 keystore into chat, commit them, or print them in workflow logs. Keep a secure backup of the JKS and password. The signed release workflow has not yet completed successfully. A recent run passed the secret-presence check, cloud tests, frontend checks and Android project initialization, but failed while decoding `ANDROID_KEY_BASE64`.
 
 ## Proposed architecture
 
@@ -93,4 +95,4 @@ The standard Tauri desktop updater is not an Android APK installer. Use a small 
 
 ## Current status
 
-Partially prepared. The signed Android release workflow has been added, but it is waiting for the permanent keystore secrets. The project still does not contain the private update endpoints, Android installer bridge, or in-app update UI. Do not describe automatic Android updates as available until the checklist's implementation and device tests are complete.
+Partially prepared. The signing workflow and release metadata packaging are present, and the stable Android application ID is `com.vinuma.desktop`. The latest observed release run failed at keystore Base64 decoding; the workflow has since been hardened to strip whitespace and validate the JKS, but that fix still needs a successful rerun. The project still does not contain the private update endpoints, Android installer bridge, or in-app update UI. Do not describe automatic Android updates as available until implementation and device tests are complete.
