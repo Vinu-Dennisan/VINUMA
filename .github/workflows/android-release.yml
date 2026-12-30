@@ -1,0 +1,155 @@
+name: Vinuma Android signed release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/android-in-app-updates]
+    paths:
+      - "src-tauri/**"
+      - "cloud_app/**"
+      - "scripts/generate-icons.py"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/android-release.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vinuma-android-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-android-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Validate signing secrets
+        env:
+          ANDROID_KEY_BASE64: ${{ secrets.ANDROID_KEY_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$ANDROID_KEY_BASE64" || { echo "Missing repository secret: ANDROID_KEY_BASE64"; exit 1; }
+          test -n "$ANDROID_KEY_ALIAS" || { echo "Missing repository secret: ANDROID_KEY_ALIAS"; exit 1; }
+          test -n "$ANDROID_KEY_PASSWORD" || { echo "Missing repository secret: ANDROID_KEY_PASSWORD"; exit 1; }
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ""
+
+      - name: Install Android SDK and NDK
+        run: |
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+
+      - name: Run cloud API tests
+        run: |
+          python -m pip install -r requirements-cloud.txt
+          python -m compileall -q cloud_app tests scripts
+          python -m unittest discover -s tests -v
+
+      - name: Install frontend tooling
+        run: npm install
+
+      - name: Generate app icons
+        run: python scripts/generate-icons.py
+
+      - name: Check frontend JavaScript syntax
+        run: node --check cloud_app/static/app.js
+
+      - name: Prepare Tauri frontend assets
+        run: |
+          mkdir -p cloud_app/static/assets
+          cp cloud_app/static/styles.css cloud_app/static/assets/styles.css
+          cp cloud_app/static/app.js cloud_app/static/assets/app.js
+          cp cloud_app/static/icon.svg cloud_app/static/assets/icon.svg
+
+      - name: Initialize Tauri Android project
+        run: npm run tauri -- android init --ci
+
+      - name: Configure permanent Android release signing
+        env:
+          ANDROID_KEY_BASE64: ${{ secrets.ANDROID_KEY_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          KEYSTORE_PATH="$RUNNER_TEMP/vinuma-release.jks"
+          printf '%s' "$ANDROID_KEY_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
+          export VINUMA_ANDROID_KEYSTORE="$KEYSTORE_PATH"
+          export VINUMA_ANDROID_STORE_PASSWORD="$ANDROID_KEY_PASSWORD"
+          export VINUMA_ANDROID_KEY_ALIAS="$ANDROID_KEY_ALIAS"
+          export VINUMA_ANDROID_KEY_PASSWORD="$ANDROID_KEY_PASSWORD"
+          export GRADLE_FILE="src-tauri/gen/android/app/build.gradle.kts"
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          path = Path(os.environ["GRADLE_FILE"])
+          text = path.read_text()
+          marker = "// VINUMA_RELEASE_SIGNING_CONFIG"
+          if marker not in text:
+              block = """
+          
+          // VINUMA_RELEASE_SIGNING_CONFIG
+          android {
+              signingConfigs {
+                  create("vinumaRelease") {
+                      storeFile = file(System.getenv("VINUMA_ANDROID_KEYSTORE") ?: error("Missing VINUMA_ANDROID_KEYSTORE"))
+                      storePassword = System.getenv("VINUMA_ANDROID_STORE_PASSWORD") ?: error("Missing VINUMA_ANDROID_STORE_PASSWORD")
+                      keyAlias = System.getenv("VINUMA_ANDROID_KEY_ALIAS") ?: error("Missing VINUMA_ANDROID_KEY_ALIAS")
+                      keyPassword = System.getenv("VINUMA_ANDROID_KEY_PASSWORD") ?: error("Missing VINUMA_ANDROID_KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  getByName("release") {
+                      signingConfig = signingConfigs.getByName("vinumaRelease")
+                  }
+              }
+          }
+          """
+              path.write_text(text + block)
+          PY
+          {
+            echo "VINUMA_ANDROID_KEYSTORE=$KEYSTORE_PATH"
+            echo "VINUMA_ANDROID_STORE_PASSWORD=$ANDROID_KEY_PASSWORD"
+            echo "VINUMA_ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS"
+            echo "VINUMA_ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Build signed Android APK
+        run: npm run tauri -- android build --apk --target aarch64
+
+      - name: Verify APK signature
+        run: |
+          APK="$(find src-tauri/gen/android/app/build/outputs/apk -type f -name '*.apk' | head -n 1)"
+          test -n "$APK"
+          apksigner verify --verbose "$APK"
+
+      - name: Upload signed Android APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: vinuma-android-signed-release
+          path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          retention-days: 30
