@@ -1,9 +1,13 @@
 [package]
 name = "vinuma"
 version = "0.1.0"
-description = "Vinuma personal AI desktop app"
+description = "Vinuma personal AI app"
 authors = ["Vinuma"]
 edition = "2021"
+
+[lib]
+name = "vinuma_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
