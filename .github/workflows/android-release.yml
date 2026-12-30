@@ -146,10 +146,31 @@ jobs:
           test -n "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
 
-      - name: Upload signed Android APK
+      - name: Prepare release metadata and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find src-tauri/gen/android/app/build/outputs/apk -type f -name '*.apk' | head -n 1)"
+          test -n "$APK"
+          mkdir -p release
+          cp "$APK" release/Vinuma-Android-arm64.apk
+          sha256sum release/Vinuma-Android-arm64.apk > release/SHA256SUMS.txt
+          cat > release/update.json <<'JSON'
+          {
+            "product": "Vinuma",
+            "platform": "android",
+            "version": "0.1.0",
+            "versionCode": 100,
+            "minimumVersionCode": 100,
+            "channel": "stable",
+            "releaseNotes": "Initial signed Android release."
+          }
+          JSON
+
+      - name: Upload signed Android APK and release metadata
         uses: actions/upload-artifact@v7
         with:
           name: vinuma-android-signed-release
-          path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          path: release/*
           if-no-files-found: error
           retention-days: 30
