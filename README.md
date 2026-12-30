@@ -1,8 +1,28 @@
-# Vinuma — Cloud Personal AI Assistant
+# Vinuma — Personal AI Assistant
 
 Vinuma is a cloud-hosted personal AI assistant designed to work from your phone and laptop through an installable Progressive Web App (PWA). This repository's active app is cloud-only: it does not require Ollama, local model downloads, or a desktop Python installation.
 
-## Run locally
+## Desktop app (Windows, macOS and Linux)
+
+Vinuma Desktop uses a lightweight Tauri shell around the existing web interface. AI, memory, reminders and research still require a configured Vinuma cloud API; no local model or Ollama installation is used.
+
+### Build installers
+
+1. Open the repository's **Actions** tab on the `vinuma-desktop-cross-platform` branch.
+2. Open the **Vinuma Desktop builds** workflow and wait for all three platform jobs to finish.
+3. Download the matching artifact: Windows installers (`.msi` / `.exe`), macOS disk image (`.dmg`), or Linux packages (`.deb` / `.AppImage`).
+4. Install and open Vinuma. In **Settings**, enter the HTTPS URL of your Vinuma cloud server and its private access token.
+
+For local development, install Node.js 22, Rust stable, and the platform's Tauri prerequisites, then run:
+
+```bash
+npm install
+npm run tauri -- dev
+```
+
+To build locally, run `npm run tauri -- build`.
+
+## Run the cloud API locally
 
 Requires Python 3.10 or newer.
 
