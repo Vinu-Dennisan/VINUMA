@@ -146,16 +146,18 @@ jobs:
 
       - name: Verify APK signature
         run: |
-          APK="$(find src-tauri/gen/android/app/build/outputs/apk -type f -name '*.apk' | head -n 1)"
-          test -n "$APK"
+          mapfile -t APKS < <(find src-tauri/gen/android/app/build/outputs/apk -path '*/release/*.apk' -type f)
+          test "${#APKS[@]}" -eq 1 || { echo "Expected exactly one release APK; found ${#APKS[@]}"; exit 1; }
+          APK="${APKS[0]}"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
 
       - name: Prepare release metadata and checksum
         shell: bash
         run: |
           set -euo pipefail
-          APK="$(find src-tauri/gen/android/app/build/outputs/apk -type f -name '*.apk' | head -n 1)"
-          test -n "$APK"
+          mapfile -t APKS < <(find src-tauri/gen/android/app/build/outputs/apk -path '*/release/*.apk' -type f)
+          test "${#APKS[@]}" -eq 1 || { echo "Expected exactly one release APK; found ${#APKS[@]}"; exit 1; }
+          APK="${APKS[0]}"
           mkdir -p release
           cp "$APK" release/Vinuma-Android-arm64.apk
           sha256sum release/Vinuma-Android-arm64.apk > release/SHA256SUMS.txt
@@ -176,7 +178,7 @@ jobs:
               "channel": "stable",
               "releaseNotes": "Vinuma Android release."
           }
-          Path("release/update.json").write_text(json.dumps(metadata, indent=2) + "\\n")
+          Path("release/update.json").write_text(json.dumps(metadata, indent=2) + "\n")
           PY
 
       - name: Upload signed Android APK and release metadata
