@@ -13,3 +13,6 @@ vinuma_tasks.json
 vinuma_plugins.json
 vinuma_audit.jsonl
 *.tmp
+
+# Generated desktop app icons
+src-tauri/icons/

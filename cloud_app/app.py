@@ -8,12 +8,21 @@ from typing import Literal
 from uuid import uuid4
 import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 ROOT = Path(__file__).resolve().parent
 app = FastAPI(title="Vinuma Cloud API", version="0.2.0")
+# Tauri uses a distinct local origin on desktop. Permit only those app origins.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origin_regex=r"^(tauri://localhost|https?://tauri[.]localhost)$",
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
+)
 app.mount("/assets", StaticFiles(directory=ROOT / "static"), name="assets")
 
 class Message(BaseModel):

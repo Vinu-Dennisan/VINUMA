@@ -49,3 +49,8 @@ pip install -r requirements-cloud.txt
 # Set AI_API_KEY and VINUMA_ACCESS_TOKEN in your environment.
 uvicorn cloud_app.app:app --reload
 ```
+
+
+## Desktop app connection
+
+The Tauri desktop client calls this API from a platform-specific local WebView origin. CORS is restricted to the Tauri origins (`tauri://localhost` and `http(s)://tauri.localhost`). The desktop client requires the HTTPS API URL and the same private access token configured on the server.

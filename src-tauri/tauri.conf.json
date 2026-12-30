@@ -1,0 +1,39 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Vinuma",
+  "version": "0.1.0",
+  "identifier": "com.vinuma.desktop",
+  "build": {
+    "frontendDist": "../cloud_app/static"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Vinuma",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 900,
+        "minHeight": 620,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' asset: http://asset.localhost; connect-src ipc: http://ipc.localhost https: http://localhost http://127.0.0.1; img-src 'self' asset: http://asset.localhost data:; style-src 'self' 'unsafe-inline'; script-src 'self'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "Productivity",
+    "shortDescription": "Your all-in-one personal AI assistant",
+    "longDescription": "Vinuma desktop client for cloud AI chat, memory, reminders and web research.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.png",
+      "icons/icon.ico",
+      "icons/icon.icns"
+    ]
+  }
+}

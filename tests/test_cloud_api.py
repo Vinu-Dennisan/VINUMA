@@ -29,6 +29,30 @@ class CloudApiTests(unittest.TestCase):
         self.assertEqual(self.client.get("/manifest.webmanifest").status_code, 200)
         self.assertEqual(self.client.get("/sw.js").status_code, 200)
 
+    def test_desktop_origin_cors_preflight_is_allowed(self):
+        response = self.client.options(
+            "/api/chat",
+            headers={
+                "Origin": "tauri://localhost",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "authorization,content-type",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers.get("access-control-allow-origin"), "tauri://localhost")
+        self.assertIn("authorization", response.headers.get("access-control-allow-headers", "").lower())
+
+    def test_untrusted_origin_is_not_allowed_by_cors(self):
+        response = self.client.options(
+            "/api/chat",
+            headers={
+                "Origin": "https://attacker.example",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "authorization,content-type",
+            },
+        )
+        self.assertNotIn("access-control-allow-origin", response.headers)
+
     def test_chat_requires_configured_access_token(self):
         payload = {"messages": [{"role": "user", "content": "Hello"}]}
         with patch.dict(os.environ, {}, clear=True):
