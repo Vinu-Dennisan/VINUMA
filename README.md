@@ -1,4 +1,4 @@
-# Maxima
+# Vinuma
 
 Maxima is a Windows desktop chat assistant built with Python and Tkinter. It
 uses a local Ollama server as its primary AI provider. Chat prompts are sent to
