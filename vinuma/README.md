@@ -1,33 +1,22 @@
 # VINUMA
 
-VINUMA is a personal AI assistant with a hybrid ChatGPT + JARVIS experience:
-a practical chat interface, a voice-first mode, personal memory, and carefully
-permissioned agent tools.
+VINUMA is a personal AI assistant project with a Windows desktop client, an Android starter app, and a small authenticated FastAPI backend.
 
 ## Repository layout
 
-- `backend/`: FastAPI service that connects the clients to an Ollama model.
-- `android/`: reserved for the native Android client (Kotlin + Jetpack Compose).
-- The existing repository files are left untouched.
+- `../main.py`: Windows desktop client.
+- `backend/`: FastAPI chat service.
+- `android/`: native Android starter (Kotlin + Jetpack Compose).
 
-## First milestone
+## First backend milestone
 
-This milestone provides a small authenticated chat API. It deliberately does
-not execute shell commands, browse files, or perform external actions. Those
-agent capabilities will be added later behind explicit permissions and user
-confirmation.
+The backend currently exposes an authenticated chat API that forwards messages to an Ollama-compatible model service. It does not execute shell commands, browse files, or perform external actions. Agent capabilities will be added later behind explicit permissions and user confirmation.
 
 ## Run the backend locally
 
 1. Install Python 3.11 or newer.
-2. Install and start Ollama: https://ollama.com/
-3. Pull a small model, for example:
-
-   ```bash
-   ollama pull qwen2.5:0.5b
-   ```
-
-4. From this directory, install dependencies:
+2. Run an Ollama-compatible service and make a model available to it. Ollama is one optional way to do this; the backend does not install or manage model services.
+3. From this directory, install dependencies:
 
    ```bash
    python -m venv .venv
@@ -38,7 +27,7 @@ confirmation.
    pip install -r backend/requirements.txt
    ```
 
-5. Set a long, private API key and model settings.
+4. Set a long, private API key and service settings.
 
    Windows PowerShell:
    ```powershell
@@ -54,13 +43,13 @@ confirmation.
    export VINUMA_MODEL="qwen2.5:0.5b"
    ```
 
-6. Start the API:
+5. Start the API:
 
    ```bash
    uvicorn backend.main:app --host 127.0.0.1 --port 8000
    ```
 
-7. Open http://127.0.0.1:8000/docs to inspect the API.
+6. Open http://127.0.0.1:8000/docs to inspect the API.
 
 ## API
 
@@ -79,12 +68,10 @@ Example body:
 }
 ```
 
-## Deployment and privacy notes
+## Privacy and deployment
 
 - Do not commit real API keys, passwords, or private conversation data.
 - Keep the API behind HTTPS and a private access layer when deployed.
-- Set `OLLAMA_BASE_URL` to a reachable Ollama service. A cloud container does
-  not automatically have access to Ollama running on your personal PC.
-- Free cloud machines may sleep or have runtime limits; they are suitable for
-  testing, not guaranteed 24/7 availability.
-- Android and web clients should call this API, not connect directly to Ollama.
+- A cloud container does not automatically have access to a model service running on your personal PC.
+- Free cloud machines may sleep or have runtime limits; they are suitable for testing, not guaranteed 24/7 availability.
+- Android and web clients should call this API, not connect directly to a model service.
