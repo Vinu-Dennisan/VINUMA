@@ -16,7 +16,18 @@ byId("settings").addEventListener("click",()=>dialog.showModal());
 byId("save-token").addEventListener("click",e=>{e.preventDefault();const rawUrl=serverUrlInput.value.trim();const candidate=rawUrl.endsWith("/")?rawUrl.slice(0,-1):rawUrl;try{const parsed=new URL(candidate);if(!["https:","http:"].includes(parsed.protocol)||parsed.username||parsed.password)throw new Error();if(parsed.protocol==="http:"&&!["localhost","127.0.0.1"].includes(parsed.hostname))throw new Error();}catch{alert("Enter a valid HTTPS server URL (HTTP is allowed only for localhost).");return}const token=tokenInput.value.trim();if(!token){alert("Enter your private Vinuma access token.");tokenInput.focus();return}serverUrl=candidate;accessToken=token;tokenInput.value="";dialog.close();if(accessToken)promptEl.focus()});
 byId("new-chat").addEventListener("click",()=>{history=[];latestAnswer="";messagesEl.replaceChildren();welcome.classList.remove("hidden")});
 document.querySelectorAll("[data-prompt]").forEach(b=>b.addEventListener("click",()=>{promptEl.value=b.dataset.prompt;sendMessage(promptEl.value)}));
-function speakText(text){return new Promise(resolve=>{if(!("speechSynthesis"in window)){resolve();return}speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang=navigator.language||"en-US";utterance.onend=resolve;utterance.onerror=resolve;speechSynthesis.speak(utterance)})}
+function chooseFemaleVoice(){
+ const voices=speechSynthesis.getVoices();
+ if(!voices.length)return null;
+ const locale=(navigator.language||"en-US").toLowerCase();
+ const language=locale.split("-")[0];
+ const femaleName=/(female|woman|zira|jenny|aria|sonia|ava|samantha|karen|moira|tessa|victoria|hazel|catherine|susan|natasha|libby|amy|emma|olivia|linda|sara|sarah|eva|helena|lucia|ana|monica)/i;
+ const matching=voices.filter(v=>femaleName.test(v.name));
+ const sameLanguage=matching.filter(v=>(v.lang||"").toLowerCase().startsWith(language));
+ const selected=sameLanguage[0]||matching[0]||voices.find(v=>(v.lang||"").toLowerCase().startsWith(language))||voices.find(v=>v.default)||voices[0];
+ return selected||null;
+}
+function speakText(text){return new Promise(resolve=>{if(!("speechSynthesis"in window)){resolve();return}speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);const voice=chooseFemaleVoice();if(voice){utterance.voice=voice;utterance.lang=voice.lang||navigator.language||"en-US"}else{utterance.lang=navigator.language||"en-US"}utterance.rate=0.98;utterance.pitch=1.06;utterance.onend=resolve;utterance.onerror=resolve;speechSynthesis.speak(utterance)})}
 function setVoiceButton(){const button=byId("live-voice");button.textContent=voiceModeActive?"■ Stop live voice":"🎙 Start live voice";button.setAttribute("aria-pressed",String(voiceModeActive));button.classList.toggle("voice-active",voiceModeActive)}
 function startRecognition(){if(!voiceModeActive||voiceBusy||!recognition)return;try{recognition.start()}catch(error){/* The browser may still be closing the previous recognition session. */}}
 function stopVoiceMode(){voiceModeActive=false;voiceBusy=false;if(recognition){recognition.onend=null;recognition.stop();recognition=null}if("speechSynthesis"in window)speechSynthesis.cancel();setVoiceButton()}
