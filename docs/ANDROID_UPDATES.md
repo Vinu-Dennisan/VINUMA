@@ -18,6 +18,16 @@ Before distributing an update-capable build:
 
 **Migration warning:** A debug APK already installed from a temporary CI runner may not accept a future release-signed APK as an in-place update. Users may need to uninstall that debug build first, which can remove local app data. We should make the first stable signed APK the recommended install before promising seamless updates.
 
+## Signed release workflow (prepared)
+
+A dedicated GitHub Actions workflow now exists at `.github/workflows/android-release.yml`. It builds an arm64 release APK, verifies its signature, and uploads it as a private-workflow artifact. It deliberately fails before building until these repository Actions secrets exist:
+
+- `ANDROID_KEY_BASE64`: the permanent JKS keystore encoded as one base64 string.
+- `ANDROID_KEY_ALIAS`: the alias chosen when creating the keystore.
+- `ANDROID_KEY_PASSWORD`: the keystore/key password (the workflow uses the same password for both, matching the documented Tauri setup).
+
+Generate the keystore on a trusted computer and back up the original JKS file and password in a secure password manager or offline backup. Never send the keystore or password in chat, commit them, or add them to workflow logs. Add the three values under **Repository → Settings → Secrets and variables → Actions → New repository secret**. The workflow has not been run successfully yet because the secrets have not been configured.
+
 ## Proposed architecture
 
 ### 1. Private update feed
@@ -72,4 +82,4 @@ The standard Tauri desktop updater is not an Android APK installer. Use a small 
 
 ## Current status
 
-Planning baseline only. The existing project does not yet contain the private update endpoints, permanent release signing, Android installer bridge, or in-app update UI. Do not describe automatic Android updates as available until the checklist's implementation and device tests are complete.
+Partially prepared. The signed Android release workflow has been added, but it is waiting for the permanent keystore secrets. The project still does not contain the private update endpoints, Android installer bridge, or in-app update UI. Do not describe automatic Android updates as available until the checklist's implementation and device tests are complete.
