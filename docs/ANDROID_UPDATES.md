@@ -26,7 +26,18 @@ A dedicated GitHub Actions workflow now exists at `.github/workflows/android-rel
 - `ANDROID_KEY_ALIAS`: the alias chosen when creating the keystore.
 - `ANDROID_KEY_PASSWORD`: the keystore/key password (the workflow uses the same password for both, matching the documented Tauri setup).
 
-Generate the keystore on a trusted computer and back up the original JKS file and password in a secure password manager or offline backup. Never send the keystore or password in chat, commit them, or add them to workflow logs. Add the three values under **Repository → Settings → Secrets and variables → Actions → New repository secret**. The workflow has not been run successfully yet because the secrets have not been configured.
+If the user does not have Java locally, run the manual **Prepare Vinuma Android signing key** workflow at `.github/workflows/android-signing-setup.yml`. It generates a keystore on the GitHub-hosted runner and uploads a one-day private workflow artifact named `vinuma-android-signing-setup` containing the JKS file and its generated password. Download it promptly from the workflow run's Artifacts section. Treat the ZIP and its credentials file as highly sensitive: anyone with repository Actions artifact access may be able to retrieve them during the retention window. Store the JKS securely and save the password in a password manager, then delete the artifact/run if practical after setup.
+
+On Windows PowerShell, from the folder containing `vinuma-release.jks`, create the base64 value and copy it to the clipboard with:
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes(".\\vinuma-release.jks")) | Set-Clipboard
+```
+Then add repository Actions secrets under **Settings → Secrets and variables → Actions**:
+- `ANDROID_KEY_BASE64`: paste the clipboard value.
+- `ANDROID_KEY_ALIAS`: `vinuma`.
+- `ANDROID_KEY_PASSWORD`: the password in the downloaded credentials file.
+
+Never paste the password or base64 keystore into chat, commit them, or print them in workflow logs. Keep a secure backup of the JKS and password. The signed release workflow has not been run successfully yet; it still requires these three secrets.
 
 ## Proposed architecture
 
