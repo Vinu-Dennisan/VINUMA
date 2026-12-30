@@ -35,12 +35,17 @@ jobs:
           java-version: "17"
 
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
 
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
 
-      - uses: android-actions/setup-android@v3
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ""
 
       - name: Install Android SDK and NDK
         shell: bash
