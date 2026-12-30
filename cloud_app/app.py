@@ -18,7 +18,7 @@ app = FastAPI(title="Vinuma Cloud API", version="0.2.0")
 # Tauri uses a distinct local origin on desktop. Permit only those app origins.
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex=r"^(tauri://localhost|https?://tauri\\.localhost)$",
+    allow_origin_regex=r"^(tauri://localhost|https?://tauri[.]localhost)$",
     allow_credentials=False,
     allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type"],
