@@ -2,35 +2,37 @@
 
 Vinuma is a cloud-hosted personal AI assistant designed to work from your phone and laptop through an installable Progressive Web App (PWA). This repository's active app is cloud-only: it does not require Ollama, local model downloads, or a desktop Python installation.
 
-## Desktop app (Windows, macOS and Linux)
+## Desktop app — Windows 10 and Windows 11 first
 
 Vinuma Desktop uses a lightweight Tauri shell around the existing web interface. AI, memory, reminders and research still require a configured Vinuma cloud API; no local model or Ollama installation is used.
 
-### Build installers
+### Download the Windows installer
 
 1. Open the repository's **Actions** tab on the `vinuma-desktop-cross-platform` branch.
-2. Open the **Vinuma Desktop builds** workflow and wait for all three platform jobs to finish.
-3. Download the matching artifact: Windows installers (`.msi` / `.exe`), macOS disk image (`.dmg`), or Linux packages (`.deb` / `.AppImage`).
-4. Install and open Vinuma. In **Settings**, enter the HTTPS URL of your Vinuma cloud server and its private access token.
+2. Open **Vinuma Windows Desktop build** and wait for the Windows job to pass.
+3. Open the completed workflow run and download **vinuma-windows-installers** from Artifacts.
+4. Extract the artifact ZIP and run the `.exe` or `.msi` installer.
+5. Open Vinuma Settings and enter your deployed HTTPS Vinuma cloud server URL and private access token.
 
-For local development, install Python 3.11, Node.js 22, Rust stable, and the platform's Tauri prerequisites, then run:
+The Windows installer is unsigned in this first build, so Windows SmartScreen may show a warning. Only install builds downloaded from this repository's Actions page. The cloud API must be deployed separately before AI features can connect.
 
-```bash
+### Build locally on Windows
+
+Install Python 3.11, Node.js 22 and Rust stable, then run these commands in PowerShell from the repository folder:
+
+```powershell
 python scripts/generate-icons.py
 npm install
-npm run tauri -- dev
+npm run tauri -- build
 ```
-
-To build locally, run `npm run tauri -- build`.
 
 ## Run the cloud API locally
 
 Requires Python 3.10 or newer.
 
-```bash
+```powershell
 python -m venv .venv
-# Windows: .venv\\Scripts\\activate
-# macOS/Linux: source .venv/bin/activate
+.venv\\Scripts\\Activate.ps1
 python -m pip install -r requirements-cloud.txt
 ```
 
@@ -43,7 +45,7 @@ Set the following environment variables before starting the server:
 
 Start the app:
 
-```bash
+```powershell
 uvicorn cloud_app.app:app --host 127.0.0.1 --port 8000
 ```
 
