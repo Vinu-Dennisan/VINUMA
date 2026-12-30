@@ -1,13 +1,10 @@
-# Vinuma
+# VINUMA
 
-Maxima is a Windows desktop chat assistant built with Python and Tkinter. It
-uses a local Ollama server as its primary AI provider. Chat prompts are sent to
-the Ollama service running on your computer.
+VINUMA is a personal AI assistant with a Windows desktop client and an Android starter app. The desktop client is built with Python and Tkinter and includes chat, Windows speech input/output, and private local memory.
 
-## Windows 11 setup
+## Windows setup
 
-1. Install Python 3 for Windows and Ollama. During Python setup, enable the
-   option to add Python to `PATH`.
+1. Install Python 3 for Windows.
 2. Open PowerShell in this project folder.
 3. Create and activate a virtual environment:
 
@@ -16,76 +13,44 @@ the Ollama service running on your computer.
    .\.venv\Scripts\Activate.ps1
    ```
 
-   If PowerShell blocks activation, you can run the app with
-   `.\.venv\Scripts\python.exe` instead of changing the system execution
-   policy.
-4. Install the Python client used by Maxima:
+4. Install the desktop client's Python dependency:
 
    ```powershell
    py -m pip install openai
    ```
 
-5. Download the default model and make sure Ollama is running:
+5. Configure an OpenAI-compatible local model endpoint if you want AI chat. The desktop client reads `VINUMA_MODEL` and `VINUMA_BASE_URL`; no provider is bundled or started automatically. The default endpoint is the local Ollama-compatible endpoint at `http://127.0.0.1:11434/v1`, so configure a compatible service before using model chat. You do not need an OpenAI API key when using a local compatible endpoint.
 
-   ```powershell
-   ollama pull qwen2.5:0.5b
-   ```
-
-6. Start Maxima:
+6. Start VINUMA:
 
    ```powershell
    py main.py
    ```
 
-Tkinter is included with the standard Windows Python installer. If Python was
-installed without Tcl/Tk support, rerun the Python installer and add the
-Tcl/Tk and IDLE feature.
+Tkinter is included with the standard Windows Python installer. If Python was installed without Tcl/Tk support, rerun the installer and add the Tcl/Tk and IDLE feature.
 
-## Choosing the Ollama model
+## Configuration
 
-Maxima uses `qwen2.5:0.5b` by default. To use another model, first download it
-with Ollama, then set `MAXIMA_OLLAMA_MODEL` in PowerShell before starting
-Maxima. For example:
+- `VINUMA_MODEL`: model identifier sent to the configured endpoint.
+- `VINUMA_BASE_URL`: OpenAI-compatible API base URL.
+- `VINUMA_API_KEY`: optional provider key if the chosen endpoint requires one.
+- `VINUMA_AVATAR_FILE`: optional avatar image path.
+- `VINUMA_SPEECH_RATE`: Windows speech rate from -10 to 10.
 
-```powershell
-ollama pull qwen2.5:1.5b
-$env:MAXIMA_OLLAMA_MODEL = "qwen2.5:1.5b"
-py main.py
-```
+The app's local memory is stored in `vinuma_memory.json`. If an older `maxima_memory.json` file exists, VINUMA can still read it; new saves go to the VINUMA-named file, preserving existing saved facts.
 
-That setting applies to the current PowerShell window. To make it persistent
-for your Windows account, use `setx MAXIMA_OLLAMA_MODEL "qwen2.5:1.5b"`, then
-open a new PowerShell window. Choose a model that fits your available memory;
-larger models use more RAM and disk space.
+## Android
 
-## Troubleshooting
+The Android starter project is in `vinuma/android`. See its README for Android Studio setup. The mobile UI is branded VINUMA; backend integration and real voice input/output are future milestones.
 
-- **Cannot connect to Ollama:** Open or start the Ollama application, then
-  retry. Maxima connects to `http://localhost:11434`.
-- **Model not found:** Pull the configured model with
-  `ollama pull <model-name>`. The configured name must match the Ollama model
-  tag exactly.
-- **Ollama is slow or times out:** Confirm the model is available and close
-  memory-heavy applications. Smaller models are generally a better fit for
-  computers with 8 GB RAM.
+## Backend
 
-Maxima currently uses Ollama only; no cloud AI provider is configured.
+The FastAPI backend is in `vinuma/backend`. Its current chat route still expects an Ollama-compatible service; see `vinuma/README.md` for its setup. The desktop app and backend are separate clients/components.
 
 ## Avatar and persona
 
-Maxima has a warm, romantic-friendly companion personality and a built-in
-illustrated avatar. You can choose a photo or image from **Settings**.
-Supported native Tkinter formats are PNG and GIF. JPG, JPEG, BMP, and WebP
-images are also supported when the optional Pillow package is installed:
+You can choose an avatar from **Settings**. Native Tkinter supports PNG and GIF. JPG, JPEG, BMP, and WebP are supported when Pillow is installed:
 
 ```powershell
 py -m pip install pillow
-```
-
-The selected avatar path is saved in `maxima_memory.json`. You can also set
-an avatar for the current session with an environment variable:
-
-```powershell
-$env:MAXIMA_AVATAR_FILE="C:\Users\YourName\Pictures\maxima.png"
-py main.py
 ```
