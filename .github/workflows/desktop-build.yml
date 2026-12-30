@@ -3,7 +3,7 @@ name: Vinuma Windows Desktop build
 on:
   workflow_dispatch:
   push:
-    branches: [vinuma-desktop-cross-platform]
+    branches: [vinuma-desktop-cross-platform, feature/android-in-app-updates]
 
 permissions:
   contents: read

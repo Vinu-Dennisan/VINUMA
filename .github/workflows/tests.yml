@@ -2,9 +2,9 @@ name: Vinuma cloud tests
 
 on:
   push:
-    branches: [main, maxima-v2-foundation, vinuma-cloud-app, vinuma-all-in-one-cloud]
+    branches: [main, maxima-v2-foundation, vinuma-cloud-app, vinuma-all-in-one-cloud, vinuma-desktop-cross-platform, feature/android-in-app-updates]
   pull_request:
-    branches: [main, maxima-v2-foundation]
+    branches: [main, maxima-v2-foundation, vinuma-desktop-cross-platform]
 
 jobs:
   cloud-tests:
