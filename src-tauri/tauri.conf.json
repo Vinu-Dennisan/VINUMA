@@ -26,6 +26,14 @@
     "targets": "all",
     "category": "Productivity",
     "shortDescription": "Your all-in-one personal AI assistant",
-    "longDescription": "Vinuma desktop client for cloud AI chat, memory, reminders and web research."
+    "longDescription": "Vinuma desktop client for cloud AI chat, memory, reminders and web research.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.png",
+      "icons/icon.ico",
+      "icons/icon.icns"
+    ]
   }
 }
