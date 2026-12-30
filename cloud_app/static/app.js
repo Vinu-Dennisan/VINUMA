@@ -1,5 +1,7 @@
 const messagesEl=document.getElementById("messages"),welcome=document.getElementById("welcome"),form=document.getElementById("chat-form"),promptEl=document.getElementById("prompt"),dialog=document.getElementById("settings-dialog"),tokenInput=document.getElementById("access-token");
 let accessToken="",history=[],latestAnswer="";
+// Always start on the chat screen; never leave the connection dialog blocking the app after a reload.
+if(dialog.open)dialog.close();
 const serverUrlInput=document.getElementById("server-url");
 let serverUrl="";
 const byId=id=>document.getElementById(id);
