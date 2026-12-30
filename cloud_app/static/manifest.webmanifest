@@ -1,0 +1,10 @@
+{
+  "name": "Vinuma Personal AI",
+  "short_name": "Vinuma",
+  "description": "Your personal AI assistant on phone and laptop.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09111f",
+  "theme_color": "#09111f",
+  "icons": [{"src":"/assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
