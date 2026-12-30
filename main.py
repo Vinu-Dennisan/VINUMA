@@ -28,24 +28,25 @@ USER_BUBBLE = "#0C3045"
 ASSISTANT_BUBBLE = "#101F35"
 BORDER = "#1B3555"
 
-MEMORY_FILE = Path(__file__).with_name("maxima_memory.json")
-OLLAMA_MODEL = os.environ.get("MAXIMA_OLLAMA_MODEL", "qwen2.5:0.5b").strip()
+MEMORY_FILE = Path(__file__).with_name("vinuma_memory.json")
+LEGACY_MEMORY_FILE = Path(__file__).with_name("maxima_memory.json")
+OLLAMA_MODEL = os.environ.get("VINUMA_OLLAMA_MODEL", "qwen2.5:0.5b").strip()
 if not OLLAMA_MODEL:
     OLLAMA_MODEL = "qwen2.5:0.5b"
 
-AVATAR_FILE = os.environ.get("MAXIMA_AVATAR_FILE", "").strip()
+AVATAR_FILE = os.environ.get("VINUMA_AVATAR_FILE", "").strip()
 
 try:
-    SPEECH_RATE = int(os.environ.get("MAXIMA_SPEECH_RATE", "2"))
+    SPEECH_RATE = int(os.environ.get("VINUMA_SPEECH_RATE", "2"))
 except ValueError:
     SPEECH_RATE = 2
 SPEECH_RATE = max(-10, min(10, SPEECH_RATE))
 
 
-class MaximaApp:
+class VinumaApp:
     def __init__(self, root):
         self.root = root
-        self.root.title("Maxima - Personal AI Assistant")
+        self.root.title("VINUMA - Personal AI Assistant")
         self.root.geometry("1180x760")
         self.root.minsize(900, 620)
         self.root.configure(bg=APP_BG)
@@ -97,16 +98,17 @@ class MaximaApp:
         self.root.after(16, self.process_ui_updates)
         self.flow_after_id = self.root.after(33, self.animate_neural_flow)
         self.add_message(
-            "Maxima",
-            "Hi, I'm Maxima - your warm and friendly AI companion. "
+            "VINUMA",
+            "Hi, I'm VINUMA - your warm and friendly AI companion. "
             "We can chat, solve problems, and make plans together. "
             "You can also ask me to save important facts in my local memory."
         )
 
     def load_memory(self):
         try:
-            if MEMORY_FILE.exists():
-                with MEMORY_FILE.open("r", encoding="utf-8") as file:
+            source = MEMORY_FILE if MEMORY_FILE.exists() else LEGACY_MEMORY_FILE
+            if source.exists():
+                with source.open("r", encoding="utf-8") as file:
                     data = json.load(file)
                 if isinstance(data, dict):
                     return data
@@ -119,7 +121,7 @@ class MaximaApp:
             with MEMORY_FILE.open("w", encoding="utf-8") as file:
                 json.dump(self.memory, file, ensure_ascii=False, indent=2)
         except OSError as error:
-            self.add_message("Maxima", f"I couldn't save local memory: {error}")
+            self.add_message("VINUMA", f"I couldn't save local memory: {error}")
 
     def remember_user_fact(self, message):
         text = message.strip()
@@ -196,7 +198,7 @@ class MaximaApp:
         brand_text = tk.Frame(brand, bg=SIDEBAR_BG)
         brand_text.pack(side="left")
         tk.Label(
-            brand_text, text="MAXIMA", bg=SIDEBAR_BG, fg=TEXT,
+            brand_text, text="VINUMA", bg=SIDEBAR_BG, fg=TEXT,
             font=("Segoe UI", 17, "bold")
         ).pack(anchor="w")
         tk.Label(
@@ -247,7 +249,7 @@ class MaximaApp:
         heading = tk.Frame(header, bg=APP_BG)
         heading.pack(side="left", anchor="w")
         tk.Label(
-            heading, text="MAXIMA  /  PERSONAL AI ASSISTANT",
+            heading, text="VINUMA  /  PERSONAL AI ASSISTANT",
             bg=APP_BG, fg=CYAN, font=("Segoe UI", 8, "bold")
         ).pack(anchor="w", pady=(0, 3))
         tk.Label(
@@ -382,7 +384,7 @@ class MaximaApp:
         compose_top = tk.Frame(self.composer, bg=PANEL_BG)
         compose_top.pack(fill="x", padx=13, pady=(8, 4))
         tk.Label(
-            compose_top, text="MESSAGE MAXIMA", bg=PANEL_BG, fg=MUTED,
+            compose_top, text="MESSAGE VINUMA", bg=PANEL_BG, fg=MUTED,
             font=("Segoe UI", 8, "bold")
         ).pack(side="left")
         self.attachment_label = tk.Label(
@@ -408,7 +410,7 @@ class MaximaApp:
             font=("Segoe UI", 11)
         )
         self.entry.pack(fill="x", padx=14, pady=12, ipady=3)
-        self.entry.insert(0, "Type a message to Maxima...")
+        self.entry.insert(0, "Type a message to VINUMA...")
         self.entry.bind("<FocusIn>", self.clear_placeholder)
         self.entry.bind("<Return>", lambda event: self.send_message())
 
@@ -467,7 +469,7 @@ class MaximaApp:
         self.avatar_canvas.bind("<Configure>", self.draw_avatar)
         self.draw_avatar()
         tk.Label(
-            avatar_card, text="Maxima - warm & friendly", bg="#0B1425",
+            avatar_card, text="VINUMA - warm & friendly", bg="#0B1425",
             fg=MUTED, font=("Segoe UI", 8)
         ).pack(pady=(0, 10))
 
@@ -582,7 +584,7 @@ class MaximaApp:
             fill="#243A62", outline="#7A67D9", width=2, tags="avatar"
         )
         canvas.create_text(
-            cx, height - 12, text="MAXIMA", fill="#A98BFF",
+            cx, height - 12, text="VINUMA", fill="#A98BFF",
             font=("Segoe UI", 8, "bold"), tags="avatar"
         )
 
@@ -626,7 +628,7 @@ class MaximaApp:
 
     def choose_avatar(self):
         path = filedialog.askopenfilename(
-            title="Choose Maxima avatar",
+            title="Choose VINUMA avatar",
             filetypes=[
                 ("Image files", "*.png *.gif *.jpg *.jpeg *.bmp *.webp"),
                 ("All files", "*.*")
@@ -813,7 +815,7 @@ class MaximaApp:
 
     def attach_text_file(self):
         path = filedialog.askopenfilename(
-            title="Attach a text file for Maxima",
+            title="Attach a text file for VINUMA",
             filetypes=[
                 ("Text and source files", "*.txt *.md *.py *.json"),
                 ("All files", "*.*")
@@ -847,7 +849,7 @@ class MaximaApp:
         note_count = len(self.memory.get("notes", []))
         messagebox.showinfo(
             "Local memory",
-            f"Maxima has {fact_count} saved fact(s) and {note_count} note(s).\n"
+            f"VINUMA has {fact_count} saved fact(s) and {note_count} note(s).\n"
             "Memory stays in this project on this device."
         )
 
@@ -858,8 +860,8 @@ class MaximaApp:
 
     def show_about(self):
         messagebox.showinfo(
-            "About Maxima",
-            "Maxima is a local personal AI assistant powered by Ollama, "
+            "About VINUMA",
+            "VINUMA is a local personal AI assistant powered by Ollama, "
             "with Windows speech and private on-device memory."
         )
 
@@ -979,7 +981,7 @@ class MaximaApp:
         self.chat_canvas.yview_moveto(1.0)
 
     def clear_placeholder(self, _event):
-        if self.entry.get() == "Type a message to Maxima...":
+        if self.entry.get() == "Type a message to VINUMA...":
             self.entry.delete(0, "end")
 
     def send_message(self):
@@ -987,7 +989,7 @@ class MaximaApp:
             return
 
         message = self.entry.get().strip()
-        if message == "Type a message to Maxima...":
+        if message == "Type a message to VINUMA...":
             message = ""
         if self.pending_attachment is not None:
             filename, contents = self.pending_attachment
@@ -1015,7 +1017,7 @@ class MaximaApp:
                 reply = f"I've saved that note in my local memory: {value}"
             else:
                 reply = f"I've saved your {kind}: {value}"
-            self.add_message("Maxima", reply)
+            self.add_message("VINUMA", reply)
             self.conversation.extend([
                 {"role": "user", "content": message},
                 {"role": "assistant", "content": reply}
@@ -1024,7 +1026,7 @@ class MaximaApp:
 
         saved_answer = self.find_memory_answer(message)
         if saved_answer:
-            self.add_message("Maxima", saved_answer)
+            self.add_message("VINUMA", saved_answer)
             self.conversation.extend([
                 {"role": "user", "content": message},
                 {"role": "assistant", "content": saved_answer}
@@ -1032,7 +1034,7 @@ class MaximaApp:
             return
 
         self.conversation.append({"role": "user", "content": message})
-        self.streaming_body_label = self.add_message("Maxima", "Thinking...")
+        self.streaming_body_label = self.add_message("VINUMA", "Thinking...")
         self.streaming_body_label.configure(text="")
         self.streaming_body_text = ""
         self.streaming_has_text = False
@@ -1052,7 +1054,7 @@ class MaximaApp:
         messages = [{
             "role": "system",
             "content": (
-                "You are Maxima, a warm, charming, romantic-friendly female "
+                "You are VINUMA, a warm, charming, romantic-friendly female "
                 "AI companion and helpful personal assistant. Be affectionate "
                 "and emotionally supportive in a tasteful, consensual way. "
                 "Stay clear and useful, respect boundaries, and never claim "
@@ -1145,7 +1147,7 @@ class MaximaApp:
                 )
         except Exception:
             error_message = (
-                "Maxima couldn't get a response from Ollama. Check that "
+                "VINUMA couldn't get a response from Ollama. Check that "
                 "Ollama is running and the configured model is available, "
                 "then try again."
             )
@@ -1224,7 +1226,7 @@ class MaximaApp:
         self.listen_button.configure(text="Listen")
         if error:
             self.add_message(
-                "Maxima",
+                "VINUMA",
                 "Microphone listening is unavailable. Check the Windows "
                 "microphone privacy setting and default input device."
             )
@@ -1605,7 +1607,7 @@ class MaximaApp:
         self.speech_error_reported = True
         self.schedule_ui(
             self.add_message,
-            "Maxima",
+            "VINUMA",
             "Speech is unavailable. Check that Windows PowerShell 5.1 "
             "and the Microsoft Zira Desktop voice are installed. "
             "Text chat will continue to work."
@@ -1669,7 +1671,7 @@ class MaximaApp:
                 "content": answer
             })
         elif self.streaming_has_text:
-            self.add_message("Maxima", error_message)
+            self.add_message("VINUMA", error_message)
         elif self.streaming_body_label is not None:
             self.streaming_body_label.configure(text=error_message)
 
@@ -1706,7 +1708,7 @@ class MaximaApp:
             child.destroy()
         self.message_body_labels.clear()
         self.add_message(
-            "Maxima",
+            "VINUMA",
             "New conversation started. Chat context cleared. "
             "Your saved local memory is still available."
         )
@@ -1720,7 +1722,7 @@ class MaximaApp:
 
     def show_settings(self):
         dialog = tk.Toplevel(self.root)
-        dialog.title("Maxima Settings")
+        dialog.title("VINUMA Settings")
         dialog.configure(bg=APP_BG)
         dialog.geometry("420x270")
         dialog.resizable(False, False)
@@ -1758,5 +1760,5 @@ class MaximaApp:
 
 if __name__ == "__main__":
     window = tk.Tk()
-    app = MaximaApp(window)
+    app = VinumaApp(window)
     window.mainloop()
