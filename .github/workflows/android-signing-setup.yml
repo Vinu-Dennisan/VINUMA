@@ -2,6 +2,10 @@ name: Prepare Vinuma Android signing key
 
 on:
   workflow_dispatch:
+  push:
+    branches: [feature/android-in-app-updates]
+    paths:
+      - ".github/workflows/android-signing-setup.yml"
 
 permissions:
   contents: read
